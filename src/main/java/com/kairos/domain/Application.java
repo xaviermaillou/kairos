@@ -55,7 +55,7 @@ public record Application(
     }
 
     public Application changeResult(ApplicationResult nextResult) {
-        if (Objects.equals(result, nextResult)) {
+        if (result == nextResult) {
             throw new IllegalStateException("Application already has result " + result);
         }
 

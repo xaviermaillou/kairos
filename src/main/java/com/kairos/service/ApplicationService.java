@@ -64,9 +64,8 @@ public class ApplicationService {
                 application.status(),
                 updated.status()
         );
-        ApplicationEvent event = ApplicationEvent.applied(
+        ApplicationEvent event = ApplicationEvent.createApplied(
                 application.id(),
-                application.userId(),
                 details,
                 Instant.now()
         );
@@ -85,9 +84,8 @@ public class ApplicationService {
                 application.result(),
                 updated.result()
         );
-        ApplicationEvent event = ApplicationEvent.applied(
+        ApplicationEvent event = ApplicationEvent.createApplied(
                 application.id(),
-                application.userId(),
                 details,
                 Instant.now()
         );
@@ -129,9 +127,8 @@ public class ApplicationService {
                 status == null ? ApplicationStepStatus.TO_SCHEDULE : status
         );
         ApplicationEvent.StepAdded details = new ApplicationEvent.StepAdded(step);
-        ApplicationEvent event = ApplicationEvent.applied(
+        ApplicationEvent event = ApplicationEvent.createApplied(
                 application.id(),
-                application.userId(),
                 details,
                 Instant.now()
         );
@@ -178,9 +175,8 @@ public class ApplicationService {
                 status
         );
         ApplicationEvent.StepChanged details = new ApplicationEvent.StepChanged(step, updated);
-        ApplicationEvent event = ApplicationEvent.applied(
+        ApplicationEvent event = ApplicationEvent.createApplied(
                 application.id(),
-                application.userId(),
                 details,
                 Instant.now()
         );
@@ -199,9 +195,8 @@ public class ApplicationService {
                         "Unknown application step: " + stepId
                 ));
         ApplicationEvent.StepRemoved details = new ApplicationEvent.StepRemoved(step);
-        ApplicationEvent event = ApplicationEvent.applied(
+        ApplicationEvent event = ApplicationEvent.createApplied(
                 application.id(),
-                application.userId(),
                 details,
                 Instant.now()
         );

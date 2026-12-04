@@ -12,24 +12,23 @@ import java.util.UUID;
 public record ApplicationEvent(
         UUID id,
         UUID applicationId,
-        UUID actorUserId,
-        EventDetails details,
-        EventStatus status,
+        ApplicationEventDetails details,
+        ApplicationEventStatus status,
         Instant createdAt,
         Instant decidedAt
 ) {
-    public enum EventStatus {
+    public enum ApplicationEventStatus {
         PENDING,
         APPLIED,
         REJECTED
     }
 
-    public sealed interface EventDetails {}
+    public sealed interface ApplicationEventDetails {}
 
     public record StatusChanged(
             ApplicationStatus previous,
             ApplicationStatus next
-    ) implements EventDetails {
+    ) implements ApplicationEventDetails {
         public StatusChanged {
             Checks.required(previous, "previous");
             Checks.required(next, "next");
@@ -42,7 +41,7 @@ public record ApplicationEvent(
     public record ResultChanged(
             ApplicationResult previous,
             ApplicationResult next
-    ) implements EventDetails {
+    ) implements ApplicationEventDetails {
         public ResultChanged {
             if (Objects.equals(previous, next)) {
                 throw new IllegalArgumentException("Result must change");
@@ -50,13 +49,13 @@ public record ApplicationEvent(
         }
     }
 
-    public record StepAdded(ApplicationStep step) implements EventDetails {
+    public record StepAdded(ApplicationStep step) implements ApplicationEventDetails {
         public StepAdded {
             Checks.required(step, "step");
         }
     }
 
-    public record StepRemoved(ApplicationStep step) implements EventDetails {
+    public record StepRemoved(ApplicationStep step) implements ApplicationEventDetails {
         public StepRemoved {
             Checks.required(step, "step");
         }
@@ -65,7 +64,7 @@ public record ApplicationEvent(
     public record StepChanged(
             ApplicationStep previous,
             ApplicationStep next
-    ) implements EventDetails {
+    ) implements ApplicationEventDetails {
         public StepChanged {
             Checks.required(previous, "previous");
             Checks.required(next, "next");
@@ -82,16 +81,15 @@ public record ApplicationEvent(
     public ApplicationEvent {
         Checks.required(id, "id");
         Checks.required(applicationId, "applicationId");
-        Checks.required(actorUserId, "actorUserId");
         Checks.required(details, "details");
         Checks.required(status, "status");
         Checks.required(createdAt, "createdAt");
         ensureBelongsToApplication(details, applicationId);
 
-        if (status == EventStatus.PENDING && decidedAt != null) {
+        if (status == ApplicationEventStatus.PENDING && decidedAt != null) {
             throw new IllegalArgumentException("A pending event cannot have a decision date");
         }
-        if (status != EventStatus.PENDING && decidedAt == null) {
+        if (status != ApplicationEventStatus.PENDING && decidedAt == null) {
             throw new IllegalArgumentException("A decided event requires a decision date");
         }
         if (decidedAt != null && decidedAt.isBefore(createdAt)) {
@@ -99,34 +97,46 @@ public record ApplicationEvent(
         }
     }
 
-    public static ApplicationEvent applied(
+    public static ApplicationEvent createApplied(
             UUID applicationId,
-            UUID actorUserId,
-            EventDetails details,
+            ApplicationEventDetails details,
             Instant at
     ) {
         return new ApplicationEvent(
                 UUID.randomUUID(),
                 applicationId,
-                actorUserId,
                 details,
-                EventStatus.APPLIED,
+                ApplicationEventStatus.APPLIED,
                 at,
                 at
         );
     }
 
-    public ApplicationEvent decide(EventStatus decision, Instant at) {
-        if (status != EventStatus.PENDING) {
+    public static ApplicationEvent suggest(
+            UUID applicationId,
+            ApplicationEventDetails details,
+            Instant at
+    ) {
+        return new ApplicationEvent(
+                UUID.randomUUID(),
+                applicationId,
+                details,
+                ApplicationEventStatus.PENDING,
+                at,
+                null
+        );
+    }
+
+    public ApplicationEvent decide(ApplicationEventStatus decision, Instant at) {
+        if (status != ApplicationEventStatus.PENDING) {
             throw new IllegalStateException("Event has already been decided");
         }
-        if (decision == EventStatus.PENDING) {
+        if (decision == ApplicationEventStatus.PENDING) {
             throw new IllegalArgumentException("A final decision is required");
         }
         return new ApplicationEvent(
                 id,
                 applicationId,
-                actorUserId,
                 details,
                 decision,
                 createdAt,
@@ -135,7 +145,7 @@ public record ApplicationEvent(
     }
 
     private static void ensureBelongsToApplication(
-            EventDetails details,
+            ApplicationEventDetails details,
             UUID applicationId
     ) {
         UUID owner = switch (details) {

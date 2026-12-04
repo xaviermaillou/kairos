@@ -307,13 +307,6 @@ databaseChangeLog:
                     foreignKeyName: fk_application_events_application
                     references: applications(id)
               - column:
-                  name: actor_user_id
-                  type: UUID
-                  constraints:
-                    nullable: false
-                    foreignKeyName: fk_application_events_actor
-                    references: users(id)
-              - column:
                   name: change_type
                   type: VARCHAR(50)
                   constraints:

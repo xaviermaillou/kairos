@@ -3,7 +3,7 @@ package com.kairos.repository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kairos.domain.ApplicationEvent;
-import com.kairos.domain.ApplicationEvent.EventDetails;
+import com.kairos.domain.ApplicationEvent.ApplicationEventDetails;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -27,7 +27,6 @@ public class ApplicationEventRepository {
                         INSERT INTO application_events (
                             id,
                             application_id,
-                            actor_user_id,
                             change_type,
                             change_payload,
                             status,
@@ -36,7 +35,6 @@ public class ApplicationEventRepository {
                         ) VALUES (
                             :id,
                             :applicationId,
-                            :actorUserId,
                             :changeType,
                             CAST(:changePayload AS JSONB),
                             :status,
@@ -49,7 +47,6 @@ public class ApplicationEventRepository {
                         """)
                 .param("id", event.id())
                 .param("applicationId", event.applicationId())
-                .param("actorUserId", event.actorUserId())
                 .param("changeType", changeType(event.details()))
                 .param("changePayload", serialize(event.details()))
                 .param("status", event.status().name())
@@ -69,7 +66,7 @@ public class ApplicationEventRepository {
         return event;
     }
 
-    private String changeType(EventDetails details) {
+    private String changeType(ApplicationEventDetails details) {
         return switch (details) {
             case ApplicationEvent.StatusChanged ignored -> "STATUS_CHANGED";
             case ApplicationEvent.ResultChanged ignored -> "RESULT_CHANGED";
@@ -79,7 +76,7 @@ public class ApplicationEventRepository {
         };
     }
 
-    private String serialize(EventDetails details) {
+    private String serialize(ApplicationEventDetails details) {
         try {
             return objectMapper.writeValueAsString(details);
         } catch (JsonProcessingException exception) {
