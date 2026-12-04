@@ -3,9 +3,14 @@ package com.kairos.controller;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
 
+@Tag(
+    name = "Health",
+    description = "Visibilité sur la santé de l'application"
+)
 @RestController
 public class HealthController {
 

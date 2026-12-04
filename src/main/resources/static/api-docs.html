@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Kairos API</title>
+    <link rel="stylesheet" href="/swagger-ui/swagger-ui.css">
+</head>
+<body>
+<div id="swagger-ui"></div>
+<script src="/swagger-ui/swagger-ui-bundle.js"></script>
+<script>
+    const order = [
+        'get /api/applications',
+        'get /api/applications/{id}',
+        'patch /api/applications/{id}/status',
+        'patch /api/applications/{id}/result',
+        'post /api/applications/{id}/steps',
+        'put /api/applications/{applicationId}/steps/{stepId}',
+        'delete /api/applications/{applicationId}/steps/{stepId}'
+    ];
+
+    function rank(operation) {
+        const index = order.indexOf(`${operation.get('method')} ${operation.get('path')}`);
+        return index === -1 ? order.length : index;
+    }
+
+    SwaggerUIBundle({
+        url: '/v3/api-docs',
+        dom_id: '#swagger-ui',
+        defaultModelsExpandDepth: -1,
+        operationsSorter: (a, b) => rank(a) - rank(b)
+    });
+</script>
+</body>
+</html>

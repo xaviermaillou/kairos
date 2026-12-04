@@ -19,11 +19,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 
+@Tag(
+    name = "Applications",
+    description = "Gestion des candidatures et de leurs étapes"
+)
 @RestController
 @RequestMapping("/api/applications")
 public class ApplicationController {
