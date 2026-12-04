@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.RestController;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.time.ZonedDateTime;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,6 +38,10 @@ public class ApplicationController {
             Application application,
             List<ApplicationStep> steps
     ) {}
+
+    public record CreateApplicationRequest(UUID userId, UUID jobOfferSnapshotId, Instant sentAt, String channel) {}
+
+    public record CreateApplicationResponse(UUID id) {}
 
     public record ChangeStatusRequest(
             ApplicationStatus status
@@ -60,7 +65,6 @@ public class ApplicationController {
     public record ChangeStepRequest(
             ApplicationStepType type,
             String title,
-            Integer position,
             String objective,
             ApplicationStepFormat format,
             ZonedDateTime scheduledAt,
@@ -82,12 +86,27 @@ public class ApplicationController {
         return applicationService.getApplications();
     }
 
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public CreateApplicationResponse createApplication(@RequestBody CreateApplicationRequest request) {
+        Application application = applicationService.createApplication(
+                request.userId(), request.jobOfferSnapshotId(), request.sentAt(), request.channel()
+        );
+        return new CreateApplicationResponse(application.id());
+    }
+
     @GetMapping("/{id}")
     public ApplicationDetails getApplication(@PathVariable UUID id) {
         return new ApplicationDetails(
                 applicationService.getApplication(id),
                 applicationService.getSteps(id)
         );
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeApplication(@PathVariable UUID id) {
+        applicationService.removeApplication(id);
     }
 
     @PatchMapping("/{id}/status")
@@ -138,9 +157,9 @@ public class ApplicationController {
         );
     }
 
-    @PutMapping("/{applicationId}/steps/{stepId}")
+    @PutMapping("/{id}/steps/{stepId}")
     public ApplicationStep changeStep(
-            @PathVariable UUID applicationId,
+            @PathVariable UUID id,
             @PathVariable UUID stepId,
             @RequestBody ChangeStepRequest request
     ) {
@@ -150,19 +169,15 @@ public class ApplicationController {
         if (request.title() == null || request.title().isBlank()) {
             throw new IllegalArgumentException("title must not be blank");
         }
-        if (request.position() == null) {
-            throw new IllegalArgumentException("position must not be null");
-        }
         if (request.status() == null) {
             throw new IllegalArgumentException("status must not be null");
         }
 
         return applicationService.changeStep(
-                applicationId,
+                id,
                 stepId,
                 request.type(),
                 request.title(),
-                request.position(),
                 request.objective(),
                 request.format(),
                 request.scheduledAt(),
@@ -174,12 +189,12 @@ public class ApplicationController {
         );
     }
 
-    @DeleteMapping("/{applicationId}/steps/{stepId}")
+    @DeleteMapping("/{id}/steps/{stepId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeStep(
-            @PathVariable UUID applicationId,
+            @PathVariable UUID id,
             @PathVariable UUID stepId
     ) {
-        applicationService.removeStep(applicationId, stepId);
+        applicationService.removeStep(id, stepId);
     }
 }

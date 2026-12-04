@@ -78,6 +78,30 @@ All seeded applications can be listed with:
 curl http://localhost:8080/api/applications
 ```
 
+Create an application using the seeded user and offer snapshot:
+
+```bash
+curl -i -X POST http://localhost:8080/api/applications \
+  -H 'Content-Type: application/json' \
+  -d '{"userId":"10000000-0000-0000-0000-000000000001", "jobOfferSnapshotId":"40000000-0000-0000-0000-000000000001", "sentAt":"2026-11-07T09:00:00Z", "channel":"CAREER_PAGE"}'
+```
+
+The response is `201 Created` with a JSON body containing only the new ID:
+
+```json
+{"id":"550e8400-e29b-41d4-a716-446655440000"}
+```
+
+The initial status is `SENT` and its result is unset. `channel` is optional;
+the user and snapshot must already exist. Missing or unknown references return 400.
+
+`DELETE /api/applications/{id}` and
+`DELETE /api/applications/{applicationId}/steps/{stepId}` return `204` and
+mark the resource as deleted. Deleted resources are hidden from normal reads;
+repeating the deletion returns `404`. Deleting an application also hides its
+steps. Records and events remain in the database; no automatic cleanup or
+restore endpoint is implemented yet.
+
 It can be changed with:
 
 ```bash
@@ -101,7 +125,6 @@ curl -X PUT \
   -d '{
     "type": "INTERVIEW",
     "title": "HR interview",
-    "position": 0,
     "objective": "Discuss the role and mutual expectations.",
     "format": "VIDEO_CALL",
     "scheduledAt": "2026-11-10T09:00:00Z",
@@ -113,7 +136,9 @@ curl -X PUT \
   }'
 ```
 
-A new step can be appended to the application pipeline with:
+Steps are listed by scheduled date (earliest first), with unscheduled steps last.
+
+A new step can be added with:
 
 ```bash
 curl -X POST \

@@ -34,7 +34,6 @@ public class ApplicationStepRepository {
                                application_id,
                                type,
                                title,
-                               position_index,
                                objective,
                                format,
                                scheduled_at,
@@ -46,6 +45,7 @@ public class ApplicationStepRepository {
                         FROM application_steps
                         WHERE id = :stepId
                           AND application_id = :applicationId
+                          AND deleted_at IS NULL
                         """)
                 .param("stepId", stepId)
                 .param("applicationId", applicationId)
@@ -59,7 +59,6 @@ public class ApplicationStepRepository {
                                application_id,
                                type,
                                title,
-                               position_index,
                                objective,
                                format,
                                scheduled_at,
@@ -70,22 +69,12 @@ public class ApplicationStepRepository {
                                status
                         FROM application_steps
                         WHERE application_id = :applicationId
-                        ORDER BY position_index, id
+                          AND deleted_at IS NULL
+                        ORDER BY scheduled_at ASC NULLS LAST, id
                         """)
                 .param("applicationId", applicationId)
                 .query((resultSet, rowNumber) -> mapStep(resultSet))
                 .list();
-    }
-
-    public int nextPosition(UUID applicationId) {
-        return jdbcClient.sql("""
-                        SELECT COALESCE(MAX(position_index), -1) + 1
-                        FROM application_steps
-                        WHERE application_id = :applicationId
-                        """)
-                .param("applicationId", applicationId)
-                .query(Integer.class)
-                .single();
     }
 
     public ApplicationStep save(ApplicationStep step) {
@@ -95,7 +84,6 @@ public class ApplicationStepRepository {
                             application_id,
                             type,
                             title,
-                            position_index,
                             objective,
                             format,
                             scheduled_at,
@@ -109,7 +97,6 @@ public class ApplicationStepRepository {
                             :applicationId,
                             :type,
                             :title,
-                            :position,
                             :objective,
                             :format,
                             :scheduledAt,
@@ -124,7 +111,6 @@ public class ApplicationStepRepository {
                 .param("applicationId", step.applicationId())
                 .param("type", step.type().name())
                 .param("title", step.title())
-                .param("position", step.position())
                 .param("objective", step.objective())
                 .param("format", step.format() == null ? null : step.format().name())
                 .param("scheduledAt", step.scheduledAt() == null
@@ -145,7 +131,6 @@ public class ApplicationStepRepository {
                         UPDATE application_steps
                         SET type = :type,
                             title = :title,
-                            position_index = :position,
                             objective = :objective,
                             format = :format,
                             scheduled_at = :scheduledAt,
@@ -156,10 +141,10 @@ public class ApplicationStepRepository {
                             status = :status
                         WHERE id = :id
                           AND application_id = :applicationId
+                          AND deleted_at IS NULL
                         """)
                 .param("type", step.type().name())
                 .param("title", step.title())
-                .param("position", step.position())
                 .param("objective", step.objective())
                 .param("format", step.format() == null ? null : step.format().name())
                 .param("scheduledAt", step.scheduledAt() == null
@@ -177,15 +162,16 @@ public class ApplicationStepRepository {
         return step;
     }
 
-    public void delete(ApplicationStep step) {
-        jdbcClient.sql("""
-                        DELETE FROM application_steps
+    public boolean delete(ApplicationStep step) {
+        return jdbcClient.sql("""
+                        UPDATE application_steps SET deleted_at = CURRENT_TIMESTAMP
                         WHERE id = :id
                           AND application_id = :applicationId
+                          AND deleted_at IS NULL
                         """)
                 .param("id", step.id())
                 .param("applicationId", step.applicationId())
-                .update();
+                .update() == 1;
     }
 
     private ApplicationStep mapStep(java.sql.ResultSet resultSet) throws java.sql.SQLException {
@@ -194,7 +180,6 @@ public class ApplicationStepRepository {
                 resultSet.getObject("application_id", UUID.class),
                 ApplicationStepType.valueOf(resultSet.getString("type")),
                 resultSet.getString("title"),
-                resultSet.getInt("position_index"),
                 resultSet.getString("objective"),
                 optionalFormat(resultSet.getString("format")),
                 optionalDate(resultSet.getObject("scheduled_at", OffsetDateTime.class)),

@@ -68,6 +68,7 @@ public class ApplicationEventRepository {
 
     private String changeType(ApplicationEventDetails details) {
         return switch (details) {
+            case ApplicationEvent.ApplicationDeleted ignored -> "APPLICATION_DELETED";
             case ApplicationEvent.StatusChanged ignored -> "STATUS_CHANGED";
             case ApplicationEvent.ResultChanged ignored -> "RESULT_CHANGED";
             case ApplicationEvent.StepAdded ignored -> "STEP_ADDED";

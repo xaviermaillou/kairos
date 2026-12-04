@@ -232,11 +232,6 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: position_index
-                  type: INTEGER
-                  constraints:
-                    nullable: false
-              - column:
                   name: objective
                   type: TEXT
               - column:
@@ -262,10 +257,6 @@ databaseChangeLog:
                   type: VARCHAR(32)
                   constraints:
                     nullable: false
-        - addUniqueConstraint:
-            tableName: application_steps
-            columnNames: application_id, position_index
-            constraintName: uq_application_steps_position
   - changeSet:
       id: 6-record-application-events
       author: kairos
@@ -371,3 +362,19 @@ databaseChangeLog:
               - column:
                   name: decided_at
                   valueComputed: created_at
+  - changeSet:
+      id: 9-soft-delete-applications-and-steps
+      author: kairos
+      changes:
+        - addColumn:
+            tableName: applications
+            columns:
+              - column:
+                  name: deleted_at
+                  type: TIMESTAMP WITH TIME ZONE
+        - addColumn:
+            tableName: application_steps
+            columns:
+              - column:
+                  name: deleted_at
+                  type: TIMESTAMP WITH TIME ZONE

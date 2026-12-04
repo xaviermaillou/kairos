@@ -26,16 +26,45 @@ public class ApplicationRepository {
     }
 
     public Optional<Application> findById(UUID id) {
-        return jdbcClient.sql(applicationSelect() + " WHERE a.id = :id")
+        return jdbcClient.sql(applicationSelect() + " WHERE a.id = :id AND a.deleted_at IS NULL")
                 .param("id", id)
                 .query(this::mapApplication)
                 .optional();
     }
 
     public List<Application> findAll() {
-        return jdbcClient.sql(applicationSelect() + " ORDER BY a.sent_at DESC")
+        return jdbcClient.sql(applicationSelect() + " WHERE a.deleted_at IS NULL ORDER BY a.sent_at DESC")
                 .query(this::mapApplication)
                 .list();
+    }
+
+    public boolean delete(UUID id) {
+        return jdbcClient.sql("UPDATE applications SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND deleted_at IS NULL")
+                .param("id", id).update() == 1;
+    }
+
+    public boolean userExists(UUID userId) {
+        return jdbcClient.sql("SELECT EXISTS (SELECT 1 FROM users WHERE id = :id)")
+                .param("id", userId).query(Boolean.class).single();
+    }
+
+    public boolean snapshotExists(UUID snapshotId) {
+        return jdbcClient.sql("SELECT EXISTS (SELECT 1 FROM job_offer_snapshots WHERE id = :id)")
+                .param("id", snapshotId).query(Boolean.class).single();
+    }
+
+    public Application create(UUID id, UUID userId, UUID snapshotId, java.time.Instant sentAt, String channel) {
+        jdbcClient.sql("""
+                INSERT INTO applications (id, user_id, job_offer_snapshot_id, sent_at, channel, status)
+                VALUES (:id, :userId, :snapshotId, :sentAt, :channel, 'SENT')
+                """)
+                .param("id", id)
+                .param("userId", userId)
+                .param("snapshotId", snapshotId)
+                .param("sentAt", OffsetDateTime.ofInstant(sentAt, ZoneOffset.UTC))
+                .param("channel", channel)
+                .update();
+        return findById(id).orElseThrow();
     }
 
     private String applicationSelect() {

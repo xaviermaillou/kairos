@@ -11,7 +11,6 @@ public record ApplicationStep(
         UUID applicationId,
         ApplicationStepType type,
         String title,
-        int position,
         String objective,
         ApplicationStepFormat format,
         ZonedDateTime scheduledAt,
@@ -55,9 +54,6 @@ public record ApplicationStep(
         Checks.text(title, "title");
         Checks.required(status, "status");
         participants = participants == null ? List.of() : List.copyOf(participants);
-        if (position < 0) {
-            throw new IllegalArgumentException("position must be non-negative");
-        }
         if (status == ApplicationStepStatus.SCHEDULED && scheduledAt == null) {
             throw new IllegalArgumentException("A scheduled step requires a date");
         }
@@ -66,7 +62,6 @@ public record ApplicationStep(
     public ApplicationStep change(
             ApplicationStepType nextType,
             String nextTitle,
-            int nextPosition,
             String nextObjective,
             ApplicationStepFormat nextFormat,
             ZonedDateTime nextScheduledAt,
@@ -81,7 +76,6 @@ public record ApplicationStep(
                 applicationId,
                 nextType,
                 nextTitle,
-                nextPosition,
                 nextObjective,
                 nextFormat,
                 nextScheduledAt,

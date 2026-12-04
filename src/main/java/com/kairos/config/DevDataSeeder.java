@@ -185,7 +185,6 @@ public class DevDataSeeder implements ApplicationRunner {
                             application_id,
                             type,
                             title,
-                            position_index,
                             objective,
                             format,
                             scheduled_at,
@@ -198,7 +197,6 @@ public class DevDataSeeder implements ApplicationRunner {
                             :applicationId,
                             :type,
                             :title,
-                            :position,
                             :objective,
                             :format,
                             :scheduledAt,
@@ -213,7 +211,6 @@ public class DevDataSeeder implements ApplicationRunner {
                 .param("applicationId", APPLICATION_ID)
                 .param("type", "INTERVIEW")
                 .param("title", "HR interview")
-                .param("position", 0)
                 .param("objective", "Discuss the role and mutual expectations.")
                 .param("format", "VIDEO_CALL")
                 .param("scheduledAt", CREATED_AT.plusDays(3))

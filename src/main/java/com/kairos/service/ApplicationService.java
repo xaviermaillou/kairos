@@ -41,9 +41,33 @@ public class ApplicationService {
         return findApplication(applicationId);
     }
 
+    @Transactional
+    public Application createApplication(UUID userId, UUID snapshotId, Instant sentAt, String channel) {
+        if (userId == null || snapshotId == null || sentAt == null) {
+            throw new IllegalArgumentException("userId, jobOfferSnapshotId and sentAt are required");
+        }
+        if (!applicationRepository.userExists(userId)) {
+            throw new IllegalArgumentException("Unknown user: " + userId);
+        }
+        if (!applicationRepository.snapshotExists(snapshotId)) {
+            throw new IllegalArgumentException("Unknown job offer snapshot: " + snapshotId);
+        }
+        return applicationRepository.create(UUID.randomUUID(), userId, snapshotId, sentAt, channel);
+    }
+
     @Transactional(readOnly = true)
     public List<Application> getApplications() {
         return applicationRepository.findAll();
+    }
+
+    @Transactional
+    public void removeApplication(UUID applicationId) {
+        if (!applicationRepository.delete(applicationId)) {
+            throw new ApplicationNotFoundException("Unknown application: " + applicationId);
+        }
+        applicationEventRepository.save(ApplicationEvent.createApplied(
+                applicationId, new ApplicationEvent.ApplicationDeleted(), Instant.now()
+        ));
     }
 
     @Transactional(readOnly = true)
@@ -116,7 +140,6 @@ public class ApplicationService {
                 application.id(),
                 type,
                 title,
-                applicationStepRepository.nextPosition(application.id()),
                 objective,
                 format,
                 scheduledAt,
@@ -145,7 +168,6 @@ public class ApplicationService {
             UUID stepId,
             ApplicationStepType type,
             String title,
-            int position,
             String objective,
             ApplicationStepFormat format,
             ZonedDateTime scheduledAt,
@@ -164,7 +186,6 @@ public class ApplicationService {
         ApplicationStep updated = step.change(
                 type,
                 title,
-                position,
                 objective,
                 format,
                 scheduledAt,
@@ -201,7 +222,9 @@ public class ApplicationService {
                 Instant.now()
         );
 
-        applicationStepRepository.delete(step);
+        if (!applicationStepRepository.delete(step)) {
+            throw new ApplicationStepNotFoundException("Unknown application step: " + stepId);
+        }
         applicationEventRepository.save(event);
     }
 

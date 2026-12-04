@@ -25,6 +25,8 @@ public record ApplicationEvent(
 
     public sealed interface ApplicationEventDetails {}
 
+    public record ApplicationDeleted() implements ApplicationEventDetails {}
+
     public record StatusChanged(
             ApplicationStatus previous,
             ApplicationStatus next
@@ -149,6 +151,7 @@ public record ApplicationEvent(
             UUID applicationId
     ) {
         UUID owner = switch (details) {
+            case ApplicationDeleted ignored -> applicationId;
             case StatusChanged ignored -> applicationId;
             case ResultChanged ignored -> applicationId;
             case StepAdded added -> added.step().applicationId();
