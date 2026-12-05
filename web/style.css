@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #242a24;
+  background: #f5f5ee;
+  --line: #dedfd3;
+  --muted: #596356;
+  --green: #24543b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+.topbar { background: #1d362b; color: #f7f8ee; }
+.bar, nav, .page-heading, .offer, dialog form {
+  display: flex; align-items: center; gap: .75rem; flex-wrap: wrap;
+}
+.bar, .page-heading, .offer { justify-content: space-between; }
+.bar { padding-block: .85rem; }
+.brand { font: bold 1.65rem Georgia, serif; }
+nav { gap: 1.25rem; }
+nav a { color: inherit; text-underline-offset: .24rem; }
+main { padding-block: 2rem 4rem; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 2.7rem/1.08 Georgia, serif; }
+h2 { font-size: 1.2rem; margin-bottom: .85rem; }
+h3 { font-size: 1.1rem; overflow-wrap: anywhere; }
+section { margin-top: 2rem; }
+section > p, .meta { color: var(--muted); }
+[hidden], #feedback:empty { display: none; }
+#feedback { margin-top: 1rem; }
+.error { color: #a42d26; }
+.cards, .offers { list-style: none; margin: 0; padding: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.card, .offer, dialog { border: 1px solid var(--line); background: #fff; border-radius: .9rem; }
+.card { padding: 1.15rem; }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .85rem; }
+.badge { padding: .18rem .55rem; background: #e7f2e7; color: #254630; border-radius: 2rem; font-size: .82rem; font-weight: 650; }
+.badge.ONGOING { background: #fff0cc; color: #654200; }
+.badge.ARCHIVED { background: #edece9; color: #504e49; }
+.meta { margin-top: .2rem; }
+.offer { padding: 1rem 1.15rem; margin-bottom: .6rem; }
+button {
+  background: var(--green); color: white; border: 1px solid transparent;
+  border-radius: .55rem; padding: .55rem .85rem; font: inherit; cursor: pointer;
+}
+button:hover:not(:disabled) { filter: brightness(.9); }
+button:disabled { opacity: .55; cursor: wait; }
+button:focus-visible, a:focus-visible { outline: 2px solid #568a68; outline-offset: 3px; }
+.secondary { background: #fff; color: #28382f; border-color: var(--line); }
+.icon { color: #a42d26; background: #fff2ef; min-width: 2.5rem; padding: .22rem .5rem; font-size: 1.3rem; }
+.danger { background: #a42d26; }
+dialog { width: min(26rem, calc(100% - 2rem)); padding: 1.5rem; color: inherit; }
+dialog::backdrop { background: #17241db0; }
+dialog form { justify-content: flex-end; margin-top: 1.25rem; }
+@media (max-width: 36rem) { h1 { font-size: 2.1rem; } }
+
+.card h3 a { color: var(--green); text-underline-offset: .2em; }
+.panel { background: white; border: 1px solid var(--line); border-radius: .9rem; padding: 1.15rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem 1rem; }
+.facts dt { color: var(--muted); font-size: .9rem; }
+.facts dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.long-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.section-heading, .form-actions, .inline-form {
+  display: flex; flex-wrap: wrap; align-items: end; gap: .75rem;
+}
+.section-heading { justify-content: space-between; align-items: center; margin-bottom: .85rem; }
+.section-heading h2 { margin: 0; }
+.steps { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.steps .panel { margin: 0; }
+label { display: grid; gap: .25rem; }
+input, select, textarea {
+  width: 100%; padding: .5rem; border: 1px solid #aeb8ac; border-radius: .45rem; font: inherit;
+  color: inherit; background: white;
+}
+textarea { resize: vertical; }
+dialog.editor { width: min(38rem, calc(100% - 2rem)); max-height: 90dvh; }
+dialog.editor form { display: grid; gap: .75rem; margin-top: 0; }
+.editor .form-actions { justify-content: flex-end; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: .75rem; }
+#step-feedback:empty, #page-feedback:empty { display: none; }

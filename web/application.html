@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Détail de candidature · Kairos</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="application.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap bar">
+    <strong class="brand">Kairos</strong>
+    <nav aria-label="Navigation principale"><a href="/#candidatures">Toutes les candidatures</a></nav>
+  </div></header>
+  <main class="wrap">
+    <h1 id="application-title">Candidature</h1>
+    <p id="company" class="meta"></p>
+    <p id="page-feedback" class="meta" role="status">Chargement…</p>
+    <div id="application-detail" hidden>
+      <section class="panel" aria-labelledby="tracking-title">
+        <h2 id="tracking-title">Suivi</h2>
+        <dl id="application-fields" class="facts"></dl>
+        <div class="form-actions">
+          <form id="status-form" class="inline-form">
+            <label>Statut <select name="status" required></select></label>
+            <button type="submit">Enregistrer le statut</button>
+          </form>
+          <form id="result-form" class="inline-form">
+            <label>Résultat <select name="result"></select></label>
+            <button type="submit">Enregistrer le résultat</button>
+          </form>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="snapshot-title">
+        <h2 id="snapshot-title">Offre au moment de la candidature</h2>
+        <dl id="snapshot-fields" class="facts"></dl>
+        <p id="offer-content" class="long-text"></p>
+      </section>
+      <section aria-labelledby="steps-title">
+        <div class="section-heading">
+          <h2 id="steps-title">Étapes</h2>
+          <button id="add-step" type="button">Ajouter une étape</button>
+        </div>
+        <p id="steps-empty">Aucune étape pour cette candidature.</p>
+        <ul id="steps" class="steps"></ul>
+      </section>
+    </div>
+  </main>
+  <dialog id="step-editor" class="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title"></h2>
+    <form id="step-form">
+      <label>Titre <input name="title" required maxlength="255" autofocus></label>
+      <div class="field-grid">
+        <label>Type <select name="type" required></select></label>
+        <label>Statut <select name="status" required></select></label>
+        <label>Format <select name="format"></select></label>
+        <label>Date et heure (heure locale) <input name="scheduledAt" type="datetime-local"></label>
+      </div>
+      <label>Objectif <textarea name="objective" rows="2"></textarea></label>
+      <label>Participants (un par ligne) <textarea name="participants" rows="2"></textarea></label>
+      <label>Informations pratiques <textarea name="practicalInformation" rows="2"></textarea></label>
+      <label>Notes de préparation <textarea name="preparationNotes" rows="2"></textarea></label>
+      <label>Débrief <textarea name="debrief" rows="2"></textarea></label>
+      <p class="error" id="step-feedback" role="alert"></p>
+      <div class="form-actions">
+        <button id="cancel-step" type="button" class="secondary">Annuler</button>
+        <button type="submit">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="step-confirmation" aria-labelledby="step-confirm-title" aria-describedby="step-confirm-description">
+    <h2 id="step-confirm-title">Supprimer cette étape ?</h2>
+    <p id="step-confirm-description"></p>
+    <form method="dialog">
+      <button class="secondary" value="cancel" autofocus>Annuler</button>
+      <button class="danger" value="delete">Supprimer</button>
+    </form>
+  </dialog>
+</body>
+</html>

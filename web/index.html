@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candidatures · Kairos</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar"><div class="wrap bar">
+    <strong class="brand">Kairos</strong>
+    <nav aria-label="Navigation principale">
+      <a href="#candidatures">Candidatures</a>
+      <a href="#offres">Offres</a>
+    </nav>
+  </div></header>
+  <main class="wrap">
+    <div class="page-heading">
+      <h1>Suivi des candidatures</h1>
+      <button id="refresh" type="button" class="secondary">Actualiser</button>
+    </div>
+    <p id="feedback" role="status"></p>
+    <section id="candidatures" aria-labelledby="applications-title">
+      <h2 id="applications-title">Mes candidatures</h2>
+      <p id="applications-state">Chargement…</p>
+      <ul class="cards" id="applications"></ul>
+    </section>
+    <section id="offres" aria-labelledby="offers-title">
+      <h2 id="offers-title">Offres disponibles</h2>
+      <p id="offers-state">Chargement…</p>
+      <ul class="offers" id="offers"></ul>
+    </section>
+  </main>
+  <dialog id="confirmation" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <h2 id="confirm-title">Supprimer la candidature ?</h2>
+    <p id="confirm-description"></p>
+    <form method="dialog">
+      <button class="secondary" value="cancel" autofocus>Annuler</button>
+      <button class="danger" value="delete">Supprimer</button>
+    </form>
+  </dialog>
+</body>
+</html>

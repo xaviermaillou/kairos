@@ -55,6 +55,11 @@ run in containers.
 docker compose up --build
 ```
 
+Open [http://localhost:8080](http://localhost:8080) to view and manage
+applications. The `web` service runs the `kairos-web` Nginx image and proxies
+`/api/` to Spring Boot on the Compose network. The offer list and creation
+from an offer require the backend's `GET /api/job-offers` endpoint.
+
 Then check the health endpoint:
 
 ```bash
