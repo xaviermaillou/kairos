@@ -11,6 +11,7 @@ import com.kairos.domain.ApplicationStep.ApplicationStepType;
 import com.kairos.repository.ApplicationEventRepository;
 import com.kairos.repository.ApplicationRepository;
 import com.kairos.repository.ApplicationStepRepository;
+import com.kairos.repository.JobOfferSnapshotRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,15 +26,18 @@ public class ApplicationService {
     private final ApplicationRepository applicationRepository;
     private final ApplicationEventRepository applicationEventRepository;
     private final ApplicationStepRepository applicationStepRepository;
+    private final JobOfferSnapshotRepository jobOfferSnapshotRepository;
 
     public ApplicationService(
             ApplicationRepository applicationRepository,
             ApplicationEventRepository applicationEventRepository,
-            ApplicationStepRepository applicationStepRepository
+            ApplicationStepRepository applicationStepRepository,
+            JobOfferSnapshotRepository jobOfferSnapshotRepository
     ) {
         this.applicationRepository = applicationRepository;
         this.applicationEventRepository = applicationEventRepository;
         this.applicationStepRepository = applicationStepRepository;
+        this.jobOfferSnapshotRepository = jobOfferSnapshotRepository;
     }
 
     @Transactional(readOnly = true)
@@ -49,7 +53,7 @@ public class ApplicationService {
         if (!applicationRepository.userExists(userId)) {
             throw new IllegalArgumentException("Unknown user: " + userId);
         }
-        if (!applicationRepository.snapshotExists(snapshotId)) {
+        if (!jobOfferSnapshotRepository.existsById(snapshotId)) {
             throw new IllegalArgumentException("Unknown job offer snapshot: " + snapshotId);
         }
         return applicationRepository.create(UUID.randomUUID(), userId, snapshotId, sentAt, channel);

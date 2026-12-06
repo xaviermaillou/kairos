@@ -48,11 +48,6 @@ public class ApplicationRepository {
                 .param("id", userId).query(Boolean.class).single();
     }
 
-    public boolean snapshotExists(UUID snapshotId) {
-        return jdbcClient.sql("SELECT EXISTS (SELECT 1 FROM job_offer_snapshots WHERE id = :id)")
-                .param("id", snapshotId).query(Boolean.class).single();
-    }
-
     public Application create(UUID id, UUID userId, UUID snapshotId, java.time.Instant sentAt, String channel) {
         jdbcClient.sql("""
                 INSERT INTO applications (id, user_id, job_offer_snapshot_id, sent_at, channel, status)

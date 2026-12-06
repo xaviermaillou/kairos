@@ -80,10 +80,15 @@ All seeded applications can be listed with:
 curl http://localhost:8080/api/applications
 ```
 
-`GET /api/job-offers` lists offers with a snapshot. Each item contains
-`id` (the offer ID), `snapshotId`, `title`, `companyName`, and `location`.
-The current snapshot is the latest by capture time, with snapshot ID as a
-tie-breaker.
+`GET /api/job-offers` returns all offers, including those without a snapshot.
+Each item is a `JobOffer` containing only `id` and `companyId`.
+
+- `POST /api/job-offers` accepts `{"companyId":"<uuid>"}` and returns the new
+  offer with `201 Created` and a `Location` header. The company must already exist.
+- `GET /api/job-offers/{id}` returns the offer even if it has no snapshot, or
+  `404` if it does not exist.
+- `DELETE /api/job-offers/{id}` returns `204`, `404` for an unknown offer, or
+  `409` if the offer is still referenced by a snapshot.
 
 Create an application using the seeded user and offer snapshot:
 

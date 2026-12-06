@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.List;
 
+import static com.kairos.config.OpenApiConfiguration.HEALTH_TAG;
+
 @Tag(
-    name = "Health",
+    name = HEALTH_TAG,
     description = "Visibilité sur la santé de l'application"
 )
 @RestController

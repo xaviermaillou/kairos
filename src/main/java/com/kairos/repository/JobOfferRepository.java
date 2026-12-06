@@ -1,39 +1,54 @@
 package com.kairos.repository;
 
+import com.kairos.domain.JobOffer;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public class JobOfferRepository {
-    public record Offer(UUID id, UUID snapshotId, String title, String companyName, String location) {}
-
     private final JdbcClient jdbcClient;
 
     public JobOfferRepository(JdbcClient jdbcClient) {
         this.jdbcClient = jdbcClient;
     }
 
-    public List<Offer> findCurrentOffers() {
+    public List<JobOffer> findAll() {
         return jdbcClient.sql("""
-                SELECT DISTINCT ON (snapshot.job_offer_id)
-                       snapshot.job_offer_id, snapshot.id, snapshot.title,
-                       company.name AS company_name, snapshot.location
-                FROM job_offer_snapshots snapshot
-                JOIN job_offers offer ON offer.id = snapshot.job_offer_id
-                JOIN companies company ON company.id = offer.company_id
-                ORDER BY snapshot.job_offer_id, snapshot.captured_at DESC, snapshot.id DESC
+                SELECT id, company_id
+                FROM job_offers
+                ORDER BY id
                 """)
-                .query((row, index) -> new Offer(
-                        row.getObject("job_offer_id", UUID.class),
-                        row.getObject("id", UUID.class),
-                        row.getString("title"),
-                        row.getString("company_name"),
-                        row.getString("location")
-                ))
+                .query(this::mapJobOffer)
                 .list();
     }
 
+    public Optional<JobOffer> findById(UUID id) {
+        return jdbcClient.sql("SELECT id, company_id FROM job_offers WHERE id = :id")
+                .param("id", id)
+                .query(this::mapJobOffer)
+                .optional();
+    }
+
+    public void create(JobOffer offer) {
+        jdbcClient.sql("INSERT INTO job_offers (id, company_id) VALUES (:id, :companyId)")
+                .param("id", offer.id())
+                .param("companyId", offer.companyId())
+                .update();
+    }
+
+    public boolean delete(UUID id) {
+        return jdbcClient.sql("DELETE FROM job_offers WHERE id = :id")
+                .param("id", id)
+                .update() == 1;
+    }
+
+    private JobOffer mapJobOffer(ResultSet row, int rowNumber) throws SQLException {
+        return new JobOffer(row.getObject("id", UUID.class), row.getObject("company_id", UUID.class));
+    }
 }
