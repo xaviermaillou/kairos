@@ -10,10 +10,8 @@ public record JobOfferSnapshot(
         UUID id,
         UUID jobOfferId,
         String title,
-        String companyName,
         String content,
         String location,
-        String country,
         String workArrangement,
         Instant capturedAt
 ) {
@@ -21,7 +19,6 @@ public record JobOfferSnapshot(
         Checks.required(id, "id");
         Checks.required(jobOfferId, "jobOfferId");
         Checks.text(title, "title");
-        Checks.text(companyName, "companyName");
         Checks.text(content, "content");
         Checks.required(capturedAt, "capturedAt");
     }

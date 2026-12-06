@@ -65,7 +65,9 @@ PostgreSQL is available on port `5432` with the development database, user and
 password all named `kairos`. Its data is stored in the `postgres-data` volume.
 
 The Compose configuration activates the `dev` Spring profile. On startup, an
-idempotent seeder creates a sample user, company, offer, snapshot and application.
+idempotent seeder creates a sample user, 11 companies, 21 offers with snapshots,
+three sample applications and an interview step. It adds missing demo records
+to existing development databases without replacing existing records.
 The sample application ID is:
 
 ```text
@@ -77,6 +79,11 @@ All seeded applications can be listed with:
 ```bash
 curl http://localhost:8080/api/applications
 ```
+
+`GET /api/job-offers` lists offers with a snapshot. Each item contains
+`id` (the offer ID), `snapshotId`, `title`, `companyName`, and `location`.
+The current snapshot is the latest by capture time, with snapshot ID as a
+tie-breaker.
 
 Create an application using the seeded user and offer snapshot:
 

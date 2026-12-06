@@ -78,10 +78,8 @@ public class ApplicationRepository {
                                snapshot.id AS snapshot_id,
                                snapshot.job_offer_id,
                                snapshot.title AS offer_title,
-                               snapshot.company_name AS offer_company_name,
                                snapshot.content AS offer_content,
                                snapshot.location AS offer_location,
-                               snapshot.country AS offer_country,
                                snapshot.work_arrangement AS offer_work_arrangement,
                                snapshot.captured_at
                         FROM applications a
@@ -104,10 +102,8 @@ public class ApplicationRepository {
                         resultSet.getObject("snapshot_id", UUID.class),
                         resultSet.getObject("job_offer_id", UUID.class),
                         resultSet.getString("offer_title"),
-                        resultSet.getString("offer_company_name"),
                         resultSet.getString("offer_content"),
                         resultSet.getString("offer_location"),
-                        resultSet.getString("offer_country"),
                         resultSet.getString("offer_work_arrangement"),
                         resultSet.getObject("captured_at", OffsetDateTime.class).toInstant()
                 )

@@ -62,11 +62,6 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: offer_company_name
-                  type: VARCHAR(255)
-                  constraints:
-                    nullable: false
-              - column:
                   name: offer_content
                   type: TEXT
                   constraints:
@@ -74,9 +69,6 @@ databaseChangeLog:
               - column:
                   name: offer_location
                   type: VARCHAR(255)
-              - column:
-                  name: offer_country
-                  type: VARCHAR(100)
               - column:
                   name: offer_work_arrangement
                   type: VARCHAR(100)
@@ -120,11 +112,6 @@ databaseChangeLog:
                   constraints:
                     nullable: false
               - column:
-                  name: company_name
-                  type: VARCHAR(255)
-                  constraints:
-                    nullable: false
-              - column:
                   name: content
                   type: TEXT
                   constraints:
@@ -132,9 +119,6 @@ databaseChangeLog:
               - column:
                   name: location
                   type: VARCHAR(255)
-              - column:
-                  name: country
-                  type: VARCHAR(100)
               - column:
                   name: work_arrangement
                   type: VARCHAR(100)
@@ -161,16 +145,10 @@ databaseChangeLog:
             columnName: offer_title
         - dropColumn:
             tableName: applications
-            columnName: offer_company_name
-        - dropColumn:
-            tableName: applications
             columnName: offer_content
         - dropColumn:
             tableName: applications
             columnName: offer_location
-        - dropColumn:
-            tableName: applications
-            columnName: offer_country
         - dropColumn:
             tableName: applications
             columnName: offer_work_arrangement
