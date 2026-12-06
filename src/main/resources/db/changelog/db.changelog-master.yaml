@@ -356,3 +356,39 @@ databaseChangeLog:
               - column:
                   name: deleted_at
                   type: TIMESTAMP WITH TIME ZONE
+  - changeSet:
+      id: 10-create-job-offer-sources
+      author: kairos
+      changes:
+        - createTable:
+            tableName: job_offer_sources
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: job_offer_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_job_offer_sources_offer
+                    references: job_offers(id)
+              - column:
+                  name: url
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: platform
+                  type: TEXT
+              - column:
+                  name: external_id
+                  type: TEXT
+              - column:
+                  name: collected_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
